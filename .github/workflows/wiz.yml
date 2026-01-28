@@ -1,0 +1,27 @@
+name: 'Wiz'
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    # The branches below must be a subset of the branches above
+    branches: [ main ]
+  schedule:
+    - cron: '48 3 * * 6'
+  workflow_dispatch:
+
+jobs:
+  scan:
+    name: Scan IaC
+    runs-on: [ self-hosted, cko-core-platform-default-runners-github-runners ]
+    steps:
+      - name: Scan
+        uses: cko-core-engineering/actions/iac-scanning@v6
+        with:
+          REPORT_NAME: ${{ github.repository }}
+          SCAN_PATH: "./terraform" # Change to correct path if necessary, e.g. "./infrastructure", "./terraform" etc. 
+          WIZ_CLIENT_ID: ${{ secrets.WIZ_CLIENT_ID  }}
+          WIZ_CLIENT_SECRET: ${{  secrets.WIZ_CLIENT_SECRET  }}
+          WIZ_PR_COMMENT: true
+          ENABLE_SCAN_ALERT: true
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,1 @@
+## ECS cluster, ECR repository, and task definitions and associated IAM roles

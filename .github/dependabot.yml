@@ -1,0 +1,46 @@
+version: 2
+
+registries:
+ github:
+  type: git
+  url: https://github.com
+  username: x-access-token
+  password: ${{ secrets.CKO_DEVOPS_GITHUB_SECRET }}
+
+updates:
+  - package-ecosystem: "terraform"
+    directory: "terraform/100-spacelift-stacks"
+    registries:
+      - github
+    schedule:
+      interval: "daily"
+  - package-ecosystem: "terraform"
+    directory: "terraform/200-network"
+    registries:
+      - github
+    schedule:
+      interval: "daily"
+  - package-ecosystem: "terraform"
+    directory: "terraform/300-secrets"
+    registries:
+     - github
+    schedule:
+     interval: "daily"
+  - package-ecosystem: "terraform"
+    directory: "terraform/400-data"
+    registries:
+     - github
+    schedule:
+     interval: "daily"
+  - package-ecosystem: "terraform"
+    directory: "terraform/500-app"
+    registries:
+     - github
+    schedule:
+     interval: "daily"
+  - package-ecosystem: "terraform"
+    directory: "terraform/600-monitoring"
+    registries:
+     - github
+    schedule:
+     interval: "daily"

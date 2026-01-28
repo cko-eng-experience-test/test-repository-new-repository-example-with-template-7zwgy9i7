@@ -1,0 +1,18 @@
+name: Terraform Validate
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  terraform-validate:
+    runs-on: [self-hosted, cko-core-platform-default-runners-github-runners]
+
+    steps:
+      - name: Run terraform validate
+        uses: cko-core-engineering/actions/terraform-validate@5.15.0
+        with:
+          TerraformVersion: '1.5.7'
+          token: ${{ secrets.CKO_DEVOPS_GITHUB_SECRET }}

@@ -1,0 +1,36 @@
+name: SonarQube Analysis
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/**'
+  pull_request:
+    types: [opened, synchronize, reopened]
+jobs:
+  build:
+    name: Analyze
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 5
+    
+    steps:
+      - name: Checkout repository and submodules
+        uses: actions/checkout@v3
+
+      - name: Gitversion
+        id: gitversion
+        uses: cko-core-engineering/actions/gitversion@v4
+        with:
+          DotnetVersion: '8.0.x'
+          GitVersionSpec: '5.9.0'
+
+      - name: Build .NET
+        uses: cko-core-engineering/actions/build-with-sonarqube@v6
+        with:
+          GithubToken: ${{ secrets.GITHUB_TOKEN }}
+          SonarQubeUrl: ${{ secrets.SONAR_HOST_URL }}
+          SonarQubeToken: ${{ secrets.SONAR_TOKEN }}
+          Version: ${{ steps.gitversion.outputs.Version }}
+          ProjectOrSolutionFile: './src/Checkout.Template.Api/Checkout.Template.Api.sln'
+          DotnetVersion: '8.0.x'
+          SonarQubeTestCoverageExclusions: 'Program.cs'

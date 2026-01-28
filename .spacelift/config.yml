@@ -1,0 +1,25 @@
+stack_defaults:
+    before_init:
+        - set -x
+        - echo "Configure git"
+        - git config --global --add safe.directory /mnt/workspace/source
+        - git config --global credential.helper store
+        - echo "https://${GIT_USER}:${GIT_TOKEN}@github.com" > ~/.git-credentials
+        - git fetch --unshallow
+        - git config --global user.name ${GIT_USER}
+        - echo "Set AWS_REGION"
+        - export AWS_REGION=$(basename `dirname $PWD`)
+        - if [ $AWS_REGION = "global" ]; then export AWS_REGION=${REGION}; fi
+        - if [ $AWS_REGION = "workspace" ]; then export AWS_REGION=${REGION}; export TF_VAR_spacelift_project_root="/state"; fi
+        - echo "Set Terraform CLI arguments"
+        - export BUCKET=`dirname $TF_VAR_spacelift_repository`
+        - export KEY=`basename $TF_VAR_spacelift_repository`${TF_VAR_spacelift_project_root}.tf
+        - export TF_CLI_ARGS_init="-backend-config=bucket=${BUCKET} -backend-config=key=${KEY} -backend-config=region=${REGION}"
+        - echo "Set Terraform variables"
+        - cat ../variables/${COMPONENT}/accounts/cko-${ENV}-${REGION}/variables.tfvars >> ./terraform.tfvars
+        - ( test -f ${GLOBAL_DEFAULT_VARS} ) && cat ${GLOBAL_DEFAULT_VARS} >> ./global.default.auto.tfvars || true
+        - ( test -f ${STACK_DEFAULT_VARS} ) && cat ${STACK_DEFAULT_VARS} >> ./stack.default.auto.tfvars || true
+        - ls
+        - env
+    environment:
+        AWS_REGION: ${REGION}
